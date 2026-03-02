@@ -1,0 +1,295 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────
+
+enum AssetType {
+  REFERENCE
+  PRINT_FILE
+  MOCKUP
+  STYLE_KIT
+}
+
+enum DesignStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum PublishStatus {
+  PENDING
+  IN_PROGRESS
+  SUCCESS
+  FAILED
+  RETRYING
+}
+
+enum ConnectionType {
+  ETSY
+  PRINTIFY
+}
+
+enum ProductType {
+  TSHIRT
+  HOODIE
+  CREWNECK
+  STICKER
+  MUG
+  TOTE_BAG
+}
+
+enum LayoutPreset {
+  TEXT_TOP_MASCOT_CENTER
+  MASCOT_CENTER_TEXT_BOTTOM
+  BADGE_CIRCLE
+  MINIMAL_TYPOGRAPHY
+}
+
+// ─── Models ───────────────────────────────────────────
+
+model Reference {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  imageUrl    String
+  r2Key       String
+  styleKit    StyleKit?
+  concepts    Concept[]
+  assets      Asset[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([createdAt])
+  @@map("references")
+}
+
+model StyleKit {
+  id          String    @id @default(cuid())
+  referenceId String    @unique
+  reference   Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+
+  // Style parameters
+  primaryColor    String?
+  secondaryColor  String?
+  fontFamily      String?
+  fontWeight      String?
+  mood            String?
+  style           String?
+  keywords        String[]
+  additionalNotes String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("style_kits")
+}
+
+model Concept {
+  id          String    @id @default(cuid())
+  referenceId String
+  reference   Reference @relation(fields: [referenceId], references: [id], onDelete: Cascade)
+
+  // Generated content
+  quotes        String[]
+  visualPrompts String[]
+  seoKeywords   String[]
+  layoutPreset  LayoutPreset @default(TEXT_TOP_MASCOT_CENTER)
+
+  designs Design[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([referenceId])
+  @@map("concepts")
+}
+
+model Design {
+  id        String  @id @default(cuid())
+  conceptId String
+  concept   Concept @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+
+  name         String
+  status       DesignStatus @default(DRAFT)
+  printFileUrl String?
+  r2Key        String?
+  width        Int          @default(4500)
+  height       Int          @default(5400)
+  productType  ProductType  @default(TSHIRT)
+
+  // Composition settings
+  quote        String?
+  fontFamily   String?
+  fontSize     Int?
+  layoutPreset LayoutPreset?
+
+  assets        Asset[]
+  listingDrafts ListingDraft[]
+  publishJobs   PublishJob[]
+
+  approvedAt DateTime?
+  rejectedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([conceptId])
+  @@index([status])
+  @@index([productType])
+  @@map("designs")
+}
+
+model Asset {
+  id        String    @id @default(cuid())
+  type      AssetType
+  url       String
+  r2Key     String
+  mimeType  String    @default("image/png")
+  sizeBytes Int?
+  metadata  Json?
+
+  // Optional relations
+  referenceId      String?
+  reference        Reference?      @relation(fields: [referenceId], references: [id], onDelete: SetNull)
+  designId         String?
+  design           Design?         @relation(fields: [designId], references: [id], onDelete: SetNull)
+  mockupTemplateId String?
+  mockupTemplate   MockupTemplate? @relation(fields: [mockupTemplateId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([type])
+  @@index([referenceId])
+  @@index([designId])
+  @@map("assets")
+}
+
+model MockupTemplate {
+  id           String      @id @default(cuid())
+  name         String
+  productType  ProductType
+  colorKey     String
+  baseImageUrl String
+  r2Key        String
+
+  // Render configuration
+  configJson Json
+  // Expected shape:
+  // {
+  //   output: { width, height, format, quality },
+  //   printArea: { x, y, w, h },
+  //   scaleMode: "contain" | "cover",
+  //   anchor: "center" | "top" | "bottom",
+  //   realism: { shadowOpacity, shadowBlur, noise }
+  // }
+
+  isActive Boolean @default(true)
+  assets   Asset[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([productType, colorKey])
+  @@index([productType])
+  @@index([isActive])
+  @@map("mockup_templates")
+}
+
+model ListingDraft {
+  id       String @id @default(cuid())
+  designId String
+  design   Design @relation(fields: [designId], references: [id], onDelete: Cascade)
+
+  // Listing content
+  title       String
+  description String
+  tags        String[]
+  price       Float
+  currency    String   @default("USD")
+
+  // Sections
+  hookText         String?
+  productDetails   String?
+  careInstructions String?
+  shippingInfo     String?
+
+  // State
+  isApproved  Boolean      @default(false)
+  approvedAt  DateTime?
+  publishJobs PublishJob[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([designId])
+  @@index([isApproved])
+  @@map("listing_drafts")
+}
+
+model Connection {
+  id       String         @id @default(cuid())
+  type     ConnectionType @unique
+  isActive Boolean        @default(false)
+
+  // Encrypted credentials stored as JSON
+  credentials Json?
+  // Etsy: { accessToken, refreshToken, userId, expiresAt }
+  // Printify: { apiKey, shopId }
+
+  lastConnectedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@map("connections")
+}
+
+model PublishJob {
+  id             String       @id @default(cuid())
+  designId       String
+  design         Design       @relation(fields: [designId], references: [id], onDelete: Cascade)
+  listingDraftId String
+  listingDraft   ListingDraft @relation(fields: [listingDraftId], references: [id], onDelete: Cascade)
+
+  status   PublishStatus  @default(PENDING)
+  platform ConnectionType
+
+  // External IDs
+  etsyListingId     String?
+  printifyProductId String?
+
+  // Tracking
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  lastError   String?
+  logs        Json[]
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([designId])
+  @@index([listingDraftId])
+  @@index([status])
+  @@map("publish_jobs")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

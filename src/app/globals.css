@@ -1,0 +1,354 @@
+@import "tailwindcss";
+
+/* ─── Neo Brutalism CSS Variables ──────────────────────── */
+:root {
+  --brand: #FA6868;
+  --secondary: #5A9CB5;
+  --accent-1: #FACE68;
+  --accent-2: #FAAC68;
+  --bg-cream: #FFF6E8;
+  --text: #111111;
+  --white: #FFFFFF;
+  --border: #111111;
+  --shadow-color: #111111;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+
+  --border-width: 3px;
+  --shadow-offset: 4px;
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+@theme {
+  --color-brand: var(--brand);
+  --color-secondary: var(--secondary);
+  --color-accent-1: var(--accent-1);
+  --color-accent-2: var(--accent-2);
+  --color-bg-cream: var(--bg-cream);
+  --color-text: var(--text);
+  --color-border: var(--border);
+}
+
+/* ─── Global Styles ────────────────────────────────────── */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-cream);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* ─── Neo Brutalism Utility Classes ────────────────────── */
+.brutal-border {
+  border: var(--border-width) solid var(--border);
+}
+
+.brutal-shadow {
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--shadow-color);
+}
+
+.brutal-shadow-sm {
+  box-shadow: 2px 2px 0px var(--shadow-color);
+}
+
+.brutal-shadow-lg {
+  box-shadow: 6px 6px 0px var(--shadow-color);
+}
+
+.brutal-shadow-brand {
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--brand);
+}
+
+.brutal-card {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--shadow-color);
+  background-color: var(--white);
+  padding: 1.25rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.brutal-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px var(--shadow-color);
+}
+
+/* ─── Button Styles ────────────────────────────────────── */
+.brutal-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--shadow-color);
+  cursor: pointer;
+  transition: all 0.1s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brutal-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px var(--shadow-color);
+}
+
+.brutal-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px var(--shadow-color);
+}
+
+.brutal-btn-primary {
+  background-color: var(--brand);
+  color: var(--white);
+}
+
+.brutal-btn-secondary {
+  background-color: var(--secondary);
+  color: var(--white);
+}
+
+.brutal-btn-accent {
+  background-color: var(--accent-1);
+  color: var(--text);
+}
+
+.brutal-btn-outline {
+  background-color: var(--white);
+  color: var(--text);
+}
+
+.brutal-btn-danger {
+  background-color: #E53E3E;
+  color: var(--white);
+}
+
+.brutal-btn-success {
+  background-color: #38A169;
+  color: var(--white);
+}
+
+/* ─── Input Styles ─────────────────────────────────────── */
+.brutal-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--white);
+  outline: none;
+  transition: box-shadow 0.15s ease;
+}
+
+.brutal-input:focus {
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--brand);
+}
+
+.brutal-input::placeholder {
+  color: #999;
+}
+
+/* ─── Table Styles ─────────────────────────────────────── */
+.brutal-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--shadow-color);
+}
+
+.brutal-table th {
+  background-color: var(--text);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.brutal-table td {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-top: 2px solid var(--border);
+}
+
+.brutal-table tr:nth-child(even) td {
+  background-color: #FFF0D8;
+}
+
+/* ─── Badge Styles ─────────────────────────────────────── */
+.brutal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+}
+
+.brutal-badge-brand { background-color: var(--brand); color: var(--white); }
+.brutal-badge-secondary { background-color: var(--secondary); color: var(--white); }
+.brutal-badge-accent { background-color: var(--accent-1); color: var(--text); }
+.brutal-badge-success { background-color: #C6F6D5; color: #22543D; }
+.brutal-badge-warning { background-color: #FEFCBF; color: #744210; }
+.brutal-badge-danger { background-color: #FED7D7; color: #9B2C2C; }
+
+/* ─── Toast Styles ─────────────────────────────────────── */
+.brutal-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0px var(--shadow-color);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.875rem;
+  animation: toast-in 0.3s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ─── Modal Styles ─────────────────────────────────────── */
+.brutal-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background-color: rgba(17, 17, 17, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fade-in 0.2s ease;
+}
+
+.brutal-modal {
+  background-color: var(--white);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 8px 8px 0px var(--shadow-color);
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  animation: modal-in 0.25s ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ─── Sidebar Styles ───────────────────────────────────── */
+.brutal-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background-color: var(--white);
+  border-right: var(--border-width) solid var(--border);
+  padding: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--text);
+  text-decoration: none;
+  transition: all 0.1s ease;
+  border-left: 4px solid transparent;
+}
+
+.sidebar-link:hover {
+  background-color: var(--bg-cream);
+  border-left-color: var(--brand);
+}
+
+.sidebar-link.active {
+  background-color: var(--bg-cream);
+  border-left-color: var(--brand);
+  font-weight: 700;
+}
+
+/* ─── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+/* ─── Skeleton Loading ─────────────────────────────────── */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #E2D6C5 25%, #F0E6D5 50%, #E2D6C5 75%);
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
